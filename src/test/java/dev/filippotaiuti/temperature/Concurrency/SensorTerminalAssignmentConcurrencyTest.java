@@ -2,12 +2,10 @@ package dev.filippotaiuti.temperature.Concurrency;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutionException;
@@ -25,14 +23,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
-import dev.filippotaiuti.temperature.dto.MeasurementIngestionResult;
 import dev.filippotaiuti.temperature.dto.SensorTerminalAssignmentRequest;
-import dev.filippotaiuti.temperature.entity.MeasurementIngestionStatus;
 import dev.filippotaiuti.temperature.entity.Sensor;
 import dev.filippotaiuti.temperature.exception.TerminalAlreadyAssignedException;
-import dev.filippotaiuti.temperature.repository.QuarantinedMeasurementRepository;
 import dev.filippotaiuti.temperature.repository.SensorRepository;
-import dev.filippotaiuti.temperature.repository.TemperatureMeasurementRepository;
 import dev.filippotaiuti.temperature.service.SensorService;
 
 @SpringBootTest
