@@ -1,17 +1,20 @@
 package dev.filippotaiuti.temperature.service;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import static org.mockito.ArgumentMatchers.any;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -33,8 +36,14 @@ public class SensorServiceTest {
     @Mock
     private SensorRepository repository;
 
-    @InjectMocks
     private SensorService service;
+
+    private static final Instant NOW = Instant.parse("2026-11-30T10:00:00Z");
+
+    @BeforeEach
+    void createService() {
+        service = new SensorService(repository, Clock.fixed(NOW, ZoneOffset.UTC));
+    }
 
     @Test
     void testRegisterSensorReturnsSavedSensor() {
@@ -48,7 +57,7 @@ public class SensorServiceTest {
             "sensor-001",
             "terminal-A",
             "North Warehouse",
-            OffsetDateTime.parse("2026-10-16T00:00:00Z"));
+            OffsetDateTime.ofInstant(NOW, ZoneOffset.UTC));
 
         when(repository.save(any(Sensor.class))).thenReturn(sensor);
 
@@ -69,7 +78,7 @@ public class SensorServiceTest {
         assertEquals(sensor.getSensorId(), submitted.getSensorId());
         assertEquals(sensor.getTerminalId(), submitted.getTerminalId());
         assertEquals(sensor.getName(), submitted.getName());
-        assertNotNull(submitted.getCreatedAt());
+        assertEquals(sensor.getCreatedAt(), submitted.getCreatedAt());
     }
 
     @Test

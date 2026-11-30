@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -38,6 +39,9 @@ public class SensorTerminalAssignmentConcurrencyTest {
 
     @Autowired
     private SensorRepository repository;
+
+    @Autowired
+    private Clock clock;
 
     @Test
     void testConcurrentTerminalAssignmentsAllowOnlyOneSensor() throws Exception {
@@ -78,7 +82,7 @@ public class SensorTerminalAssignmentConcurrencyTest {
 
         SensorRepository coordinatedRepository = (SensorRepository) proxyFactory.getProxy();
 
-        SensorService service = new SensorService(coordinatedRepository);
+        SensorService service = new SensorService(coordinatedRepository, clock);
 
         ExecutorService executor = Executors.newFixedThreadPool(2);
 

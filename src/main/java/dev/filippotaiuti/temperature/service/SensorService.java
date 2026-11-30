@@ -1,5 +1,6 @@
 package dev.filippotaiuti.temperature.service;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Objects;
 
@@ -18,9 +19,11 @@ import dev.filippotaiuti.temperature.repository.SensorRepository;
 public class SensorService {
 
     private final SensorRepository repository;
+    private final Clock clock;
 
-    public SensorService(SensorRepository repository) {
+    public SensorService(SensorRepository repository, Clock clock) {
         this.repository = repository;
+        this.clock = clock;
     }
 
     public Sensor register(SensorRegistrationRequest request) {
@@ -34,7 +37,7 @@ public class SensorService {
             request.sensorId(),
             request.terminalId(),
             request.name(),
-            OffsetDateTime.now());
+            OffsetDateTime.now(clock));
         return repository.save(sensor);
     }
 
