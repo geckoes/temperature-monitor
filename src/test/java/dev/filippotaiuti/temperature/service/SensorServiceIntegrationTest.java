@@ -19,10 +19,9 @@ import dev.filippotaiuti.temperature.repository.TemperatureMeasurementRepository
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 
-
-@SpringBootTest 
+@SpringBootTest
 @ActiveProfiles("local")
-@Transactional 
+@Transactional
 public class SensorServiceIntegrationTest {
 
     @Autowired
@@ -43,18 +42,16 @@ public class SensorServiceIntegrationTest {
         OffsetDateTime createdAt = OffsetDateTime.parse("2026-11-05T08:00:00Z");
 
         repository.save(new Sensor(
-            "sensor-001", 
-            "terminal-A", 
+            "sensor-001",
+            "terminal-A",
             "North Warehouse",
-            createdAt
-        ));
+            createdAt));
         entityManager.flush();
         entityManager.clear();
 
-        Sensor sensor = sensorService.assignTerminalToSensor(
+        sensorService.assignTerminalToSensor(
             "sensor-001",
-            new SensorTerminalAssignmentRequest("terminal-B")
-        );
+            new SensorTerminalAssignmentRequest("terminal-B"));
         entityManager.flush();
         entityManager.clear();
 
