@@ -38,13 +38,16 @@ public class QuarantinedMeasurementController {
     public PagedResponse<QuarantinedMeasurementView> getQuarantinedMeasurements(
         @RequestParam(required = false, name = "page") String rawPage,
         @RequestParam(required = false, name = "size") String rawSize,
-        @SortDefault(sort = "receivedAt", direction = Sort.Direction.DESC) @PageableDefault(page = 0, size = 50) Pageable pageable) {
+        @SortDefault.SortDefaults({
+                @SortDefault(sort = "receivedAt", direction = Sort.Direction.DESC),
+                @SortDefault(sort = "id", direction = Sort.Direction.DESC)
+        }) @PageableDefault(page = 0, size = 50) Pageable pageable) {
 
         paginationParameterValidator.validate(rawPage, rawSize);
 
         Sort sort = pageable.getSort();
         sort.forEach(order -> {
-            if (!order.getProperty().equals("receivedAt"))
+            if (!order.getProperty().equals("receivedAt") && !order.getProperty().equals("id"))
                 throw new UnsupportedSortPropertyException(order.getProperty());
         });
 

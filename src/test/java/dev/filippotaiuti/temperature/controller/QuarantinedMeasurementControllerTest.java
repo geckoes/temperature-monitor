@@ -92,7 +92,8 @@ class QuarantinedMeasurementControllerTest {
             0,
             50,
             Sort.by(
-                Sort.Order.desc("receivedAt")));
+                Sort.Order.desc("receivedAt"),
+                Sort.Order.desc("id")));
 
         List<QuarantinedMeasurement> quarantened = List.of(first, second);
 
@@ -159,7 +160,8 @@ class QuarantinedMeasurementControllerTest {
             0,
             MAX_PAGE_SIZE,
             Sort.by(
-                Sort.Order.desc("receivedAt")));
+                Sort.Order.desc("receivedAt"),
+                Sort.Order.desc("id")));
 
         Page<QuarantinedMeasurement> measurementsPage = new PageImpl<>(
             List.of(quarantined),
@@ -225,7 +227,8 @@ class QuarantinedMeasurementControllerTest {
             2,
             25,
             Sort.by(
-                Sort.Order.desc("receivedAt")));
+                Sort.Order.desc("receivedAt"),
+                Sort.Order.desc("id")));
 
         Page<QuarantinedMeasurement> measurementsPage = new PageImpl<>(
             List.of(quarantined),
