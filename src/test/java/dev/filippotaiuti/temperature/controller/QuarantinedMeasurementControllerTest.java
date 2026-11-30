@@ -75,18 +75,18 @@ class QuarantinedMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             "sensor-001",
             "terminal-unknown",
-            OffsetDateTime.now(),
+            OffsetDateTime.parse("2026-11-28T08:00:00+02:00"),
             QuarantinedReason.TERMINAL_NOT_ASSIGNED,
-            OffsetDateTime.parse("2026-11-28T08:00:00+02:00"));
+            OffsetDateTime.parse("2026-11-28T08:02:00+02:00"));
 
         QuarantinedMeasurement second = new QuarantinedMeasurement(
             new BigDecimal("27.0"),
             TemperatureUnit.CELSIUS,
             "sensor-unknown",
             "terminal-B",
-            OffsetDateTime.now(),
+            OffsetDateTime.parse("2026-11-28T10:00:00+02:00"),
             QuarantinedReason.UNKNOWN_SENSOR,
-            OffsetDateTime.parse("2026-11-28T10:00:00+02:00"));
+            OffsetDateTime.parse("2026-11-28T10:02:00+02:00"));
 
         Pageable expectedPageable = PageRequest.of(
             0,
@@ -114,11 +114,13 @@ class QuarantinedMeasurementControllerTest {
             .andExpect(jsonPath("$.content[0].sensorId").value("sensor-001"))
             .andExpect(jsonPath("$.content[0].terminalId").value("terminal-unknown"))
             .andExpect(jsonPath("$.content[0].reason").value("TERMINAL_NOT_ASSIGNED"))
+            .andExpect(jsonPath("$.content[0].measuredAt").value("2026-11-28T08:00:00+02:00"))
             .andExpect(jsonPath("$.content[1].temperature").value(27.0))
             .andExpect(jsonPath("$.content[1].unit").value("CELSIUS"))
             .andExpect(jsonPath("$.content[1].sensorId").value("sensor-unknown"))
             .andExpect(jsonPath("$.content[1].terminalId").value("terminal-B"))
-            .andExpect(jsonPath("$.content[1].reason").value("UNKNOWN_SENSOR"));
+            .andExpect(jsonPath("$.content[1].reason").value("UNKNOWN_SENSOR"))
+            .andExpect(jsonPath("$.content[1].measuredAt").value("2026-11-28T10:00:00+02:00"));
         // Verify
         verify(service).findAll(expectedPageable);
     }
