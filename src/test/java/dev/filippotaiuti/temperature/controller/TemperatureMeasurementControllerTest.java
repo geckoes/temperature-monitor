@@ -296,14 +296,14 @@ class TemperatureMeasurementControllerTest {
         TemperatureMeasurement first = new TemperatureMeasurement(
             new BigDecimal("21.5"),
             TemperatureUnit.CELSIUS,
-            OffsetDateTime.now(),
+            OffsetDateTime.parse("2026-09-07T09:00:00Z"),
             "sensor-001",
             null);
 
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.7"),
             TemperatureUnit.FAHRENHEIT,
-            OffsetDateTime.now(),
+            OffsetDateTime.parse("2026-09-07T10:00:00Z"),
             "sensor-002",
             null);
 
@@ -332,10 +332,12 @@ class TemperatureMeasurementControllerTest {
             .andExpect(jsonPath("$.content[0].temperature").value(21.5))
             .andExpect(jsonPath("$.content[0].unit").value("CELSIUS"))
             .andExpect(jsonPath("$.content[0].sensorId").value("sensor-001"))
+            .andExpect(jsonPath("$.content[0].measuredAt").value("2026-09-07T09:00:00Z"))
             .andExpect(jsonPath("$.content[0].createdAt").doesNotExist())
             .andExpect(jsonPath("$.content[1].temperature").value(72.7))
             .andExpect(jsonPath("$.content[1].unit").value("FAHRENHEIT"))
             .andExpect(jsonPath("$.content[1].sensorId").value("sensor-002"))
+            .andExpect(jsonPath("$.content[1].measuredAt").value("2026-09-07T10:00:00Z"))
             .andExpect(jsonPath("$.content[1].createdAt").doesNotExist());
         // Verify
         verify(service).findAll(expectedPageable);
