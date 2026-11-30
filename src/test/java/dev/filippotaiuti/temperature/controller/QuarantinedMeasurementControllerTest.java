@@ -5,9 +5,12 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -16,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -38,6 +42,8 @@ import dev.filippotaiuti.temperature.validation.PaginationParameterValidator;
 })
 @WebMvcTest(QuarantinedMeasurementController.class)
 class QuarantinedMeasurementControllerTest {
+    private static final int MAX_PAGE_SIZE = 1000;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -84,7 +90,9 @@ class QuarantinedMeasurementControllerTest {
 
         Pageable expectedPageable = PageRequest.of(
             0,
-            50);
+            50,
+            Sort.by(
+                Sort.Order.desc("receivedAt")));
 
         List<QuarantinedMeasurement> quarantened = List.of(first, second);
 
@@ -113,6 +121,162 @@ class QuarantinedMeasurementControllerTest {
             .andExpect(jsonPath("$.content[1].reason").value("UNKNOWN_SENSOR"));
         // Verify
         verify(service).findAll(expectedPageable);
+    }
+
+    @Test
+    void testRejectSizeAboveMaximum() throws Exception {
+        // Arrange
+        int size = MAX_PAGE_SIZE + 1;
+
+        // Act + Assert
+        mockMvc.perform(get("/api/quarantined-measurements")
+            .param("size", String.valueOf(size)))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("PAGE_SIZE_TOO_LARGE"))
+            .andExpect(jsonPath("$.detail").value("size must not be greater than " + MAX_PAGE_SIZE));
+
+        // Verify
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void testAcceptMaximumSize() throws Exception {
+        // Arrange
+        QuarantinedMeasurement quarantined = new QuarantinedMeasurement(
+            new BigDecimal("27.5"),
+            TemperatureUnit.CELSIUS,
+            "sensor-001",
+            "terminal-unknown",
+            OffsetDateTime.now(),
+            QuarantinedReason.TERMINAL_NOT_ASSIGNED,
+            OffsetDateTime.parse("2026-11-28T08:00:00+02:00"));
+
+        Pageable expectedPageable = PageRequest.of(
+            0,
+            MAX_PAGE_SIZE,
+            Sort.by(
+                Sort.Order.desc("receivedAt")));
+
+        Page<QuarantinedMeasurement> measurementsPage = new PageImpl<>(
+            List.of(quarantined),
+            expectedPageable,
+            1);
+
+        when(service.findAll(expectedPageable))
+            .thenReturn(measurementsPage);
+
+        // Act + Assert
+        mockMvc.perform(get("/api/quarantined-measurements")
+            .param("size", String.valueOf(MAX_PAGE_SIZE)))
+            .andExpect(status().isOk());
+
+        // Verify
+        verify(service).findAll(expectedPageable);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -1 })
+    void testRejectNonPositiveSize(int size) throws Exception {
+        // Act + Assert
+        mockMvc.perform(get("/api/quarantined-measurements")
+            .param("size", String.valueOf(size)))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"))
+            .andExpect(jsonPath("$.detail").value("Invalid value for parameter 'size'"));
+
+        // Verify
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void testNegativePage() throws Exception {
+        // Act + Assert
+        mockMvc.perform(get("/api/quarantined-measurements")
+            .param("page", "-1"))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"))
+            .andExpect(jsonPath("$.detail").value("Invalid value for parameter 'page'"));
+
+        // Verify
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void testGetQuarantinedMeasurementsWithPageAndSize() throws Exception {
+        // Arrange
+        QuarantinedMeasurement quarantined = new QuarantinedMeasurement(
+            new BigDecimal("27.5"),
+            TemperatureUnit.CELSIUS,
+            "sensor-001",
+            "terminal-unknown",
+            OffsetDateTime.now(),
+            QuarantinedReason.TERMINAL_NOT_ASSIGNED,
+            OffsetDateTime.parse("2026-11-28T08:00:00+02:00"));
+
+        Pageable expectedPageable = PageRequest.of(
+            2,
+            25,
+            Sort.by(
+                Sort.Order.desc("receivedAt")));
+
+        Page<QuarantinedMeasurement> measurementsPage = new PageImpl<>(
+            List.of(quarantined),
+            expectedPageable,
+            51);
+
+        when(service.findAll(any()))
+            .thenReturn(measurementsPage);
+
+        // Act + Assert
+        mockMvc.perform(get("/api/quarantined-measurements")
+            .param("page", "2")
+            .param("size", "25"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.content.length()").value(1))
+            .andExpect(jsonPath("$.page").value(2))
+            .andExpect(jsonPath("$.size").value(25))
+            .andExpect(jsonPath("$.totalElements").value(51))
+            .andExpect(jsonPath("$.totalPages").value(3));
+
+        // Verify
+        verify(service).findAll(expectedPageable);
+    }
+
+    @Test
+    void testGetQuarantinedMeasurementsWithInvalidPageParameter() throws Exception {
+        // Act + Assert
+        mockMvc.perform(get("/api/quarantined-measurements")
+            .param("page", "abc"))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"))
+            .andExpect(jsonPath("$.detail").value("Invalid value for parameter 'page'"));
+
+        // Verify
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void testGetQuarantinedMeasurementsWithInvalidSizeParameter() throws Exception {
+        // Act + Assert
+        mockMvc.perform(get("/api/quarantined-measurements")
+            .param("size", "abc"))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"))
+            .andExpect(jsonPath("$.detail").value("Invalid value for parameter 'size'"));
+
+        // Verify
+        verifyNoInteractions(service);
     }
 
 }
