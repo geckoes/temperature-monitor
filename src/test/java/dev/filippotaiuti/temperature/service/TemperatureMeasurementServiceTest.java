@@ -104,7 +104,7 @@ class TemperatureMeasurementServiceTest {
         assertEquals(request.getUnit(), saved.getUnit());
         assertEquals(request.getSensorId(), saved.getSensorId());
         assertEquals("terminal-A", saved.getTerminalId());
-        assertNotNull(saved.getMeasuredAt());
+        assertEquals(request.getMeasuredAt(), saved.getMeasuredAt());
         assertEquals(OffsetDateTime.parse("2026-12-20T10:00:00Z"), saved.getCreatedAt());
     }
 

@@ -2,6 +2,7 @@ package dev.filippotaiuti.temperature.entity;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,7 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="quarantined_measurements")
+@Table(name = "quarantined_measurements")
 public class QuarantinedMeasurement {
 
     @Id
@@ -48,13 +49,15 @@ public class QuarantinedMeasurement {
     }
 
     public QuarantinedMeasurement(
-            BigDecimal temperature,
-            TemperatureUnit unit,
-            String sensorId,
-            String terminalId,
-            OffsetDateTime measuredAt,
-            QuarantinedReason reason,
-            OffsetDateTime receivedAt) {
+        BigDecimal temperature,
+        TemperatureUnit unit,
+        String sensorId,
+        String terminalId,
+        OffsetDateTime measuredAt,
+        QuarantinedReason reason,
+        OffsetDateTime receivedAt) {
+        Objects.requireNonNull(receivedAt, "receivedAt must not be null");
+
         this.temperature = temperature;
         this.unit = unit;
         this.sensorId = sensorId;
@@ -68,24 +71,31 @@ public class QuarantinedMeasurement {
     public Long getId() {
         return id;
     }
+
     public BigDecimal getTemperature() {
         return temperature;
     }
+
     public TemperatureUnit getUnit() {
         return unit;
     }
+
     public String getSensorId() {
         return sensorId;
     }
+
     public String getTerminalId() {
         return terminalId;
     }
+
     public OffsetDateTime getMeasuredAt() {
         return measuredAt;
     }
+
     public QuarantinedReason getReason() {
         return reason;
     }
+
     public OffsetDateTime getReceivedAt() {
         return receivedAt;
     }
