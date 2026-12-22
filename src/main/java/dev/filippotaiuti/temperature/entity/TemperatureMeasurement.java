@@ -2,6 +2,7 @@ package dev.filippotaiuti.temperature.entity;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,13 +15,8 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(
-    name="temperature_measurements",
-    uniqueConstraints = @UniqueConstraint(
-        name = "temperature_measurements_sensor_measured_at_unique",
-        columnNames = {"sensor_id", "measured_at"}
-    )
-)
+@Table(name = "temperature_measurements", uniqueConstraints = @UniqueConstraint(name = "temperature_measurements_sensor_measured_at_unique", columnNames = {
+        "sensor_id", "measured_at" }))
 
 public class TemperatureMeasurement {
     @Id
@@ -50,34 +46,43 @@ public class TemperatureMeasurement {
         // Default constructor for JPA
     }
 
-    public TemperatureMeasurement(BigDecimal temperature, TemperatureUnit unit, OffsetDateTime measuredAt, String sensorId, String terminalId) {
+    public TemperatureMeasurement(BigDecimal temperature, TemperatureUnit unit, OffsetDateTime measuredAt,
+        String sensorId, String terminalId, OffsetDateTime createdAt) {
+        Objects.requireNonNull(createdAt, "createdAt must not be null");
+
         this.temperature = temperature;
         this.unit = unit;
         this.measuredAt = measuredAt;
         this.sensorId = sensorId;
         this.terminalId = terminalId;
-        this.createdAt = OffsetDateTime.now();
+        this.createdAt = createdAt;
     }
 
     // Getters and setters
     public Long getId() {
         return id;
     }
+
     public BigDecimal getTemperature() {
         return temperature;
     }
+
     public TemperatureUnit getUnit() {
         return unit;
     }
+
     public OffsetDateTime getMeasuredAt() {
         return measuredAt;
     }
+
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
+
     public String getSensorId() {
         return sensorId;
     }
+
     public String getTerminalId() {
         return terminalId;
     }

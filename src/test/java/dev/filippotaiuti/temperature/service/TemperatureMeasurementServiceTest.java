@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import static org.mockito.ArgumentMatchers.any;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -59,6 +58,7 @@ class TemperatureMeasurementServiceTest {
     private TemperatureMeasurementService service;
 
     private static final Instant NOW = Instant.parse("2026-12-20T10:00:00Z");
+    private static final OffsetDateTime CREATED_AT = OffsetDateTime.parse("2026-11-21T08:00:00Z");
 
     @BeforeEach
     void createService() {
@@ -105,7 +105,7 @@ class TemperatureMeasurementServiceTest {
         assertEquals(request.getSensorId(), saved.getSensorId());
         assertEquals("terminal-A", saved.getTerminalId());
         assertNotNull(saved.getMeasuredAt());
-        assertNotNull(saved.getCreatedAt());
+        assertEquals(OffsetDateTime.parse("2026-12-20T10:00:00Z"), saved.getCreatedAt());
     }
 
     @Test
@@ -116,13 +116,15 @@ class TemperatureMeasurementServiceTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.now(),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.5"),
             TemperatureUnit.FAHRENHEIT,
             OffsetDateTime.now(),
             "sensor-002",
-            null);
+            null,
+            CREATED_AT);
 
         List<TemperatureMeasurement> measurements = List.of(first, second);
 
@@ -177,13 +179,15 @@ class TemperatureMeasurementServiceTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.now(),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.5"),
             TemperatureUnit.FAHRENHEIT,
             OffsetDateTime.now(),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         List<TemperatureMeasurement> measurements = List.of(first, second);
 
@@ -218,13 +222,15 @@ class TemperatureMeasurementServiceTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-09-07T10:00:00Z"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.5"),
             TemperatureUnit.FAHRENHEIT,
             OffsetDateTime.parse("2026-09-07T11:00:00Z"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         List<TemperatureMeasurement> measurements = List.of(first, second);
 
@@ -395,7 +401,8 @@ class TemperatureMeasurementServiceTest {
             request.getUnit(),
             request.getMeasuredAt(),
             request.getSensorId(),
-            request.getTerminalId());
+            request.getTerminalId(),
+            CREATED_AT);
 
         when(repository.findBySensorIdAndMeasuredAt(
             existing.getSensorId(),
@@ -433,7 +440,8 @@ class TemperatureMeasurementServiceTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-10-21T08:00:00Z"),
             "sensor-001",
-            "terminal-A");
+            "terminal-A",
+            CREATED_AT);
 
         when(repository.findBySensorIdAndMeasuredAt(
             existing.getSensorId(),
@@ -481,7 +489,8 @@ class TemperatureMeasurementServiceTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-10-21T08:00:00Z"),
             "sensor-001",
-            "terminal-A");
+            "terminal-A",
+            CREATED_AT);
 
         when(repository.findBySensorIdAndMeasuredAt(
             existing.getSensorId(),
@@ -529,7 +538,8 @@ class TemperatureMeasurementServiceTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-10-21T08:00:00Z"),
             "sensor-001",
-            "terminal-A");
+            "terminal-A",
+            CREATED_AT);
 
         when(repository.findBySensorIdAndMeasuredAt(
             existing.getSensorId(),
@@ -619,7 +629,8 @@ class TemperatureMeasurementServiceTest {
             TemperatureUnit.CELSIUS,
             measuredAt,
             "sensor-001",
-            "terminal-A");
+            "terminal-A",
+            CREATED_AT);
 
         QuarantinedMeasurement existingQuarantine = new QuarantinedMeasurement(
             request.getTemperature(),

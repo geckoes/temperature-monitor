@@ -27,8 +27,7 @@ import jakarta.persistence.EntityManager;
 @SpringBootTest
 @ActiveProfiles("local")
 @Transactional
-public class TemperatureMeasurementRepositoryTest
-{
+public class TemperatureMeasurementRepositoryTest {
     @Autowired
     private TemperatureMeasurementRepository repository;
 
@@ -38,6 +37,8 @@ public class TemperatureMeasurementRepositoryTest
     @Autowired
     private EntityManager entityManager;
 
+    private static final OffsetDateTime CREATED_AT = OffsetDateTime.parse("2026-11-21T08:00:00Z");
+
     @Test
     void testRejectMeasurementWithUnknownSensor() {
         // Arrange
@@ -46,16 +47,16 @@ public class TemperatureMeasurementRepositoryTest
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-10-19T08:00:00Z"),
             "unregistered-sensor",
-            null);
+            null,
+            CREATED_AT);
 
-            // Act + Assert
-            assertThrows(DataIntegrityViolationException.class,
-                () -> repository.saveAndFlush(measurement));
+        // Act + Assert
+        assertThrows(DataIntegrityViolationException.class,
+            () -> repository.saveAndFlush(measurement));
     }
 
     @Test
-    void testFindBySensorId()
-    {
+    void testFindBySensorId() {
         // Arrange
         OffsetDateTime registeredAt = OffsetDateTime.parse("2026-10-19T00:00:00Z");
 
@@ -67,33 +68,34 @@ public class TemperatureMeasurementRepositoryTest
             TemperatureUnit.CELSIUS,
             OffsetDateTime.now(),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.5"),
             TemperatureUnit.FAHRENHEIT,
             OffsetDateTime.now(),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         TemperatureMeasurement third = new TemperatureMeasurement(
             new BigDecimal("22.5"),
             TemperatureUnit.CELSIUS,
             OffsetDateTime.now(),
             "sensor-002",
-            null);
+            null,
+            CREATED_AT);
 
         repository.save(first);
         repository.save(second);
         repository.save(third);
 
         Pageable pageable = PageRequest.of(
-                0,
-                1,
-                Sort.by(
-                        Sort.Order.desc("measuredAt"),
-                        Sort.Order.asc("sensorId")
-                )
-        );
+            0,
+            1,
+            Sort.by(
+                Sort.Order.desc("measuredAt"),
+                Sort.Order.asc("sensorId")));
         // Act
         Page<TemperatureMeasurement> result = repository.findBySensorId("sensor-001", pageable);
 
@@ -109,54 +111,53 @@ public class TemperatureMeasurementRepositoryTest
     }
 
     @Test
-    void testFindBySensorIdAndMeasuredAtBetween()
-    {
+    void testFindBySensorIdAndMeasuredAtBetween() {
         // Arrange
         sensorRepository.saveAndFlush(new Sensor(
             "sensor-001",
             "terminal-A",
             null,
-            OffsetDateTime.parse("2026-10-19T00:00:00Z")
-        ));
+            OffsetDateTime.parse("2026-10-19T00:00:00Z")));
 
         TemperatureMeasurement first = new TemperatureMeasurement(
             new BigDecimal("21.5"),
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-09-07T10:00:00Z"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.5"),
             TemperatureUnit.FAHRENHEIT,
             OffsetDateTime.parse("2026-09-07T11:00:00Z"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         TemperatureMeasurement third = new TemperatureMeasurement(
             new BigDecimal("22.5"),
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-09-07T13:00:00Z"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         repository.save(first);
         repository.save(second);
         repository.save(third);
 
         Pageable pageable = PageRequest.of(
-                0,
-                50,
-                Sort.by(
-                        Sort.Order.desc("measuredAt"),
-                        Sort.Order.asc("sensorId")
-                )
-        );
+            0,
+            50,
+            Sort.by(
+                Sort.Order.desc("measuredAt"),
+                Sort.Order.asc("sensorId")));
         // Act
         Page<TemperatureMeasurement> result = repository.findBySensorIdAndMeasuredAtBetween(
-                "sensor-001",
-                OffsetDateTime.parse("2026-09-07T10:00:00Z"),
-                OffsetDateTime.parse("2026-09-07T12:00:00Z"),
-                pageable);
+            "sensor-001",
+            OffsetDateTime.parse("2026-09-07T10:00:00Z"),
+            OffsetDateTime.parse("2026-09-07T12:00:00Z"),
+            pageable);
 
         // Assert
         assertEquals(2, result.getNumberOfElements());
@@ -167,12 +168,11 @@ public class TemperatureMeasurementRepositoryTest
         assertEquals(1, result.getTotalPages());
 
         assertTrue(result.getContent().stream()
-                .allMatch(m ->
-                        !m.getMeasuredAt().isBefore(
-                                OffsetDateTime.parse("2026-09-07T10:00:00Z"))
-                        &&
-                        !m.getMeasuredAt().isAfter(
-                                OffsetDateTime.parse("2026-09-07T12:00:00Z"))));
+            .allMatch(m -> !m.getMeasuredAt().isBefore(
+                OffsetDateTime.parse("2026-09-07T10:00:00Z"))
+                &&
+                !m.getMeasuredAt().isAfter(
+                    OffsetDateTime.parse("2026-09-07T12:00:00Z"))));
 
         assertFalse(result.getContent().contains(third));
     }
@@ -191,7 +191,8 @@ public class TemperatureMeasurementRepositoryTest
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-10-20T08:00:00Z"),
             "sensor-001",
-            "terminal-A");
+            "terminal-A",
+            CREATED_AT);
 
         // Act
         TemperatureMeasurement saved = repository.saveAndFlush(measurement);

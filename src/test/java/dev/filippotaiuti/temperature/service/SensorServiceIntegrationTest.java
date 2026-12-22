@@ -81,7 +81,8 @@ public class SensorServiceIntegrationTest {
                 TemperatureUnit.CELSIUS,
                 measuredAt,
                 sensorId,
-                "terminal-history-A"));
+                "terminal-history-A",
+                createdAt));
 
         Long measurementId = measurement.getId();
 

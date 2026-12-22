@@ -17,44 +17,40 @@ import dev.filippotaiuti.temperature.dto.TemperatureMeasurementResponse;
 import dev.filippotaiuti.temperature.entity.TemperatureMeasurement;
 import dev.filippotaiuti.temperature.entity.TemperatureUnit;
 
-class TemperatureMeasurementResponseMapperTest
-{
+class TemperatureMeasurementResponseMapperTest {
     @Test
-    void testToPagedResponse()
-    {
+    void testToPagedResponse() {
         // Arrange
-        TemperatureMeasurementResponseMapper mapper =
-                new TemperatureMeasurementResponseMapper();
+        TemperatureMeasurementResponseMapper mapper = new TemperatureMeasurementResponseMapper();
 
-        OffsetDateTime measuredAt =
-                OffsetDateTime.parse("2026-09-22T10:00:00+02:00");
+        OffsetDateTime measuredAt = OffsetDateTime.parse("2026-09-22T10:00:00+02:00");
+        OffsetDateTime createdAt = OffsetDateTime.parse("2026-09-22T11:00:00+02:00");
 
         TemperatureMeasurement first = new TemperatureMeasurement(
             new BigDecimal("21.5"),
             TemperatureUnit.CELSIUS,
             measuredAt,
             "sensor-001",
-            null);
+            null,
+            createdAt);
 
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.7"),
             TemperatureUnit.FAHRENHEIT,
             measuredAt,
             "sensor-002",
-            null);
+            null,
+            createdAt);
 
         Pageable pageable = PageRequest.of(1, 2);
 
-        Page<TemperatureMeasurement> page =
-                new PageImpl<>(
-                        List.of(first, second),
-                        pageable,
-                        5
-                );
+        Page<TemperatureMeasurement> page = new PageImpl<>(
+            List.of(first, second),
+            pageable,
+            5);
 
         // Act
-        PagedResponse<TemperatureMeasurementResponse> result =
-                mapper.toPagedResponse(page);
+        PagedResponse<TemperatureMeasurementResponse> result = mapper.toPagedResponse(page);
 
         // Assert - pagination metadata
         assertEquals(1, result.page());
@@ -66,11 +62,11 @@ class TemperatureMeasurementResponseMapperTest
         assertEquals(2, result.content().size());
 
         assertEquals(
-                "sensor-001",
-                result.content().get(0).getSensorId());
+            "sensor-001",
+            result.content().get(0).getSensorId());
 
         assertEquals(
-                "sensor-002",
-                result.content().get(1).getSensorId());
+            "sensor-002",
+            result.content().get(1).getSensorId());
     }
 }

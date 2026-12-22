@@ -85,7 +85,8 @@ public class TemperatureMeasurementService {
             request.getUnit(),
             request.getMeasuredAt(),
             request.getSensorId(),
-            request.getTerminalId());
+            request.getTerminalId(),
+            OffsetDateTime.now(clock));
         TemperatureMeasurement saved;
 
         try {

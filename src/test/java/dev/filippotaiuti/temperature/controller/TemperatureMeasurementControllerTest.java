@@ -56,6 +56,8 @@ class TemperatureMeasurementControllerTest {
     @MockitoBean
     private TemperatureMeasurementService service;
 
+    private static final OffsetDateTime CREATED_AT = OffsetDateTime.parse("2026-10-16T08:00:00Z");
+
     @Test
     void testCreateMeasurement() throws Exception {
         // Arrange
@@ -64,7 +66,8 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.now(),
             "sensor-001",
-            "terminal-A");
+            "terminal-A",
+            CREATED_AT);
 
         when(service.save(any(TemperatureMeasurementRequest.class)))
             .thenReturn(new MeasurementIngestionResult(
@@ -298,14 +301,16 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-09-07T09:00:00Z"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.7"),
             TemperatureUnit.FAHRENHEIT,
             OffsetDateTime.parse("2026-09-07T10:00:00Z"),
             "sensor-002",
-            null);
+            null,
+            CREATED_AT);
 
         Pageable expectedPageable = PageRequest.of(
             0,
@@ -351,14 +356,16 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.now(),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.7"),
             TemperatureUnit.FAHRENHEIT,
             OffsetDateTime.now(),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         Pageable expectedPageable = PageRequest.of(
             0,
@@ -402,14 +409,16 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.now(),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.7"),
             TemperatureUnit.FAHRENHEIT,
             OffsetDateTime.now(),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         List<TemperatureMeasurement> measurements = List.of(first, second);
 
@@ -523,14 +532,16 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             measuredAt,
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         TemperatureMeasurement second = new TemperatureMeasurement(
             new BigDecimal("72.7"),
             TemperatureUnit.FAHRENHEIT,
             measuredAt,
             "sensor-002",
-            null);
+            null,
+            CREATED_AT);
 
         List<TemperatureMeasurement> measurements = List.of(first, second);
 
@@ -580,7 +591,8 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-09-22T10:00:00+02:00"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         Pageable expectedPageable = PageRequest.of(
             2,
@@ -669,7 +681,8 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-09-22T10:00:00+02:00"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         Pageable expectedPageable = PageRequest.of(
             0,
@@ -703,7 +716,8 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-09-22T10:00:00+02:00"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         Pageable expectedPageable = PageRequest.of(
             0,
@@ -761,7 +775,8 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-09-22T10:00:00+02:00"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         Pageable expectedPageable = PageRequest.of(
             0,
@@ -795,7 +810,8 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-09-22T10:00:00+02:00"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         Pageable expectedPageable = PageRequest.of(
             0,
@@ -830,7 +846,8 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.parse("2026-09-22T10:00:00+02:00"),
             "sensor-001",
-            null);
+            null,
+            CREATED_AT);
 
         Pageable expectedPageable = PageRequest.of(
             0,
@@ -1023,7 +1040,8 @@ class TemperatureMeasurementControllerTest {
             TemperatureUnit.CELSIUS,
             OffsetDateTime.now(),
             "sensor-001",
-            terminalId);
+            terminalId,
+            CREATED_AT);
 
         when(service.save(any(TemperatureMeasurementRequest.class)))
             .thenReturn(new MeasurementIngestionResult(
