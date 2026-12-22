@@ -284,4 +284,19 @@ class QuarantinedMeasurementControllerTest {
         verifyNoInteractions(service);
     }
 
+    @Test
+    void testRejectSortByUnsupportedProperty() throws Exception {
+        // Act + Assert
+        mockMvc.perform(get("/api/quarantined-measurements")
+            .param("sort", "foo"))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("UNSUPPORTED_SORT_PROPERTY"))
+            .andExpect(jsonPath("$.detail").value("Sorting by foo is not allowed"));
+
+        // Verify
+        verifyNoInteractions(service);
+    }
+
 }
