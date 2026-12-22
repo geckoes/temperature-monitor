@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -53,6 +54,9 @@ public class TemperatureMeasurementConcurrencyTest {
     @Autowired
     private QuarantinedMeasurementRepository quarantinedRepository;
 
+    @Autowired
+    private Clock clock;
+
     @Test
     void testConcurrentIdenticalMeasurementsCreateOneQuarantineRow() throws Exception {
 
@@ -93,7 +97,8 @@ public class TemperatureMeasurementConcurrencyTest {
         TemperatureMeasurementService service = new TemperatureMeasurementService(
             repository,
             sensorRepository,
-            coordinatedRepository);
+            coordinatedRepository,
+            clock);
 
         ExecutorService executor = Executors.newFixedThreadPool(2);
 
@@ -179,7 +184,8 @@ public class TemperatureMeasurementConcurrencyTest {
         TemperatureMeasurementService service = new TemperatureMeasurementService(
             coordinatedRepository,
             sensorRepository,
-            quarantinedRepository);
+            quarantinedRepository,
+            clock);
 
         ExecutorService executor = Executors.newFixedThreadPool(2);
 
@@ -292,7 +298,8 @@ public class TemperatureMeasurementConcurrencyTest {
         TemperatureMeasurementService service = new TemperatureMeasurementService(
             coordinatedRepository,
             sensorRepository,
-            quarantinedRepository);
+            quarantinedRepository,
+            clock);
 
         ExecutorService executor = Executors.newFixedThreadPool(2);
 

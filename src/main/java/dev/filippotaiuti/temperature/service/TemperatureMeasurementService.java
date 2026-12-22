@@ -1,5 +1,6 @@
 package dev.filippotaiuti.temperature.service;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.Optional;
@@ -25,12 +26,14 @@ public class TemperatureMeasurementService {
     private final TemperatureMeasurementRepository repository;
     private final SensorRepository sensorRepository;
     private final QuarantinedMeasurementRepository quarantinedRepository;
+    private final Clock clock;
 
     public TemperatureMeasurementService(TemperatureMeasurementRepository repository, SensorRepository sensorRepository,
-        QuarantinedMeasurementRepository quarantinedRepository) {
+        QuarantinedMeasurementRepository quarantinedRepository, Clock clock) {
         this.repository = repository;
         this.sensorRepository = sensorRepository;
         this.quarantinedRepository = quarantinedRepository;
+        this.clock = clock;
     }
 
     public MeasurementIngestionResult save(TemperatureMeasurementRequest request) {
@@ -129,7 +132,7 @@ public class TemperatureMeasurementService {
             request.getTerminalId(),
             request.getMeasuredAt(),
             reason,
-            OffsetDateTime.now());
+            OffsetDateTime.now(clock));
 
         try {
             quarantinedRepository.save(quarantined);

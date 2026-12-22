@@ -1,7 +1,10 @@
 package dev.filippotaiuti.temperature.service;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -52,8 +56,15 @@ class TemperatureMeasurementServiceTest {
     @Mock
     private QuarantinedMeasurementRepository quarantinedRepository;
 
-    @InjectMocks
     private TemperatureMeasurementService service;
+
+    private static final Instant NOW = Instant.parse("2026-12-20T10:00:00Z");
+
+    @BeforeEach
+    void createService() {
+        service = new TemperatureMeasurementService(repository, sensorRepository, quarantinedRepository,
+            Clock.fixed(NOW, ZoneOffset.UTC));
+    }
 
     @Test
     void testSaveTemperatureMeasurement() {
@@ -251,7 +262,7 @@ class TemperatureMeasurementServiceTest {
             TemperatureUnit.CELSIUS,
             "sensor_unknown",
             "terminal-A",
-            OffsetDateTime.parse("2026-10-21T08:00:00Z"));
+            OffsetDateTime.parse("2026-11-30T10:00:00Z"));
 
         when(sensorRepository.findById("sensor_unknown")).thenReturn(Optional.empty());
 
@@ -278,7 +289,7 @@ class TemperatureMeasurementServiceTest {
         assertEquals(request.getUnit(), quarantined.getUnit());
         assertEquals(request.getMeasuredAt(), quarantined.getMeasuredAt());
         assertEquals(QuarantinedReason.UNKNOWN_SENSOR, quarantined.getReason());
-        assertNotNull(quarantined.getReceivedAt());
+        assertEquals(OffsetDateTime.parse("2026-12-20T10:00:00Z"), quarantined.getReceivedAt());
     }
 
     @Test
@@ -322,7 +333,7 @@ class TemperatureMeasurementServiceTest {
         assertEquals(request.getUnit(), quarantined.getUnit());
         assertEquals(request.getMeasuredAt(), quarantined.getMeasuredAt());
         assertEquals(QuarantinedReason.TERMINAL_MISMATCH, quarantined.getReason());
-        assertNotNull(quarantined.getReceivedAt());
+        assertEquals(OffsetDateTime.parse("2026-12-20T10:00:00Z"), quarantined.getReceivedAt());
     }
 
     @Test
@@ -366,7 +377,7 @@ class TemperatureMeasurementServiceTest {
         assertEquals(request.getUnit(), quarantined.getUnit());
         assertEquals(request.getMeasuredAt(), quarantined.getMeasuredAt());
         assertEquals(QuarantinedReason.TERMINAL_NOT_ASSIGNED, quarantined.getReason());
-        assertNotNull(quarantined.getReceivedAt());
+        assertEquals(OffsetDateTime.parse("2026-12-20T10:00:00Z"), quarantined.getReceivedAt());
     }
 
     @Test
@@ -452,7 +463,7 @@ class TemperatureMeasurementServiceTest {
         assertEquals(request.getUnit(), quarantined.getUnit());
         assertEquals(request.getMeasuredAt(), quarantined.getMeasuredAt());
         assertEquals(QuarantinedReason.MEASUREMENT_CONFLICT, quarantined.getReason());
-        assertNotNull(quarantined.getReceivedAt());
+        assertEquals(OffsetDateTime.parse("2026-12-20T10:00:00Z"), quarantined.getReceivedAt());
     }
 
     @Test
@@ -500,7 +511,7 @@ class TemperatureMeasurementServiceTest {
         assertEquals(request.getUnit(), quarantined.getUnit());
         assertEquals(request.getMeasuredAt(), quarantined.getMeasuredAt());
         assertEquals(QuarantinedReason.MEASUREMENT_CONFLICT, quarantined.getReason());
-        assertNotNull(quarantined.getReceivedAt());
+        assertEquals(OffsetDateTime.parse("2026-12-20T10:00:00Z"), quarantined.getReceivedAt());
     }
 
     @Test
@@ -548,7 +559,7 @@ class TemperatureMeasurementServiceTest {
         assertEquals(request.getUnit(), quarantined.getUnit());
         assertEquals(request.getMeasuredAt(), quarantined.getMeasuredAt());
         assertEquals(QuarantinedReason.MEASUREMENT_CONFLICT, quarantined.getReason());
-        assertNotNull(quarantined.getReceivedAt());
+        assertEquals(OffsetDateTime.parse("2026-12-20T10:00:00Z"), quarantined.getReceivedAt());
     }
 
     @Test
